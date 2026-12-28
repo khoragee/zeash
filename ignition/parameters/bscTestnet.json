@@ -1,0 +1,7 @@
+{
+  "ZeashLedgerModule": {
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "unitPrice": 2000000,
+    "paymentTermDays": 30
+  }
+}
