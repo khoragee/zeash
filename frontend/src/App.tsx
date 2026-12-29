@@ -88,6 +88,19 @@ export function App() {
     }
   }
 
+  async function onDisconnect() {
+    // Also asks MetaMask to drop this site's access, so the next connect starts fresh.
+    try {
+      await window.ethereum?.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] });
+    } catch {
+      // Older wallets don't support revoking; clearing the app state is enough.
+    }
+    forgetPermit();
+    setRevealed({});
+    setWallet(undefined);
+    setTab('public');
+  }
+
   useEffect(() => {
     if (me) setTab(role === 'public' ? 'distributor' : role);
   }, [me, role]);
@@ -127,6 +140,9 @@ export function App() {
               <Addr value={me} />
               <button className="switch" onClick={() => void onSwitch()} title="Use another MetaMask account">
                 Switch
+              </button>
+              <button className="switch ghost" onClick={() => void onDisconnect()} title="Disconnect this wallet">
+                Disconnect
               </button>
             </div>
           ) : (
