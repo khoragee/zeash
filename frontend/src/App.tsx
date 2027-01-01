@@ -10,6 +10,7 @@ import { DistributorView } from './views/DistributorView';
 import { LenderView } from './views/LenderView';
 import { PublicView } from './views/PublicView';
 import { SupplierView } from './views/SupplierView';
+import { TrialView } from './trial/TrialView';
 
 export type Wallet = WalletClient & { account: { address: Address } };
 type Tab = 'public' | 'supplier' | 'distributor' | 'lender';
@@ -33,6 +34,15 @@ export function App() {
   const [tab, setTab] = useState<Tab>('public');
   const [revealed, setRevealed] = useState<Revealed>({});
   const [connectError, setConnectError] = useState<string>();
+  const [trial, setTrial] = useState(() => window.location.hash === '#trial');
+
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash === '#trial') setTrial(true);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -164,8 +174,8 @@ export function App() {
               <a className="btn btn-primary btn-arrow" href="#app">
                 Open the dashboard <span className="arrow">→</span>
               </a>
-              <a className="btn btn-dark" href="#proof">
-                See the proof
+              <a className="btn btn-dark" href="#trial">
+                Try it without a wallet
               </a>
             </div>
             {connectError && <Notice tone="warn">{connectError}</Notice>}
@@ -182,9 +192,22 @@ export function App() {
         </section>
 
         <main id="app" className="app">
+          <span id="trial" className="anchor" />
           <h2 className="two-tone">
             Dashboard. <span>One ledger, four views. Pick yours.</span>
           </h2>
+          <div className="mode" role="tablist" aria-label="Live or trial">
+            <button role="tab" aria-selected={!trial} className={!trial ? 'mode-btn active' : 'mode-btn'} onClick={() => setTrial(false)}>
+              Live on BNB testnet
+            </button>
+            <button role="tab" aria-selected={trial} className={trial ? 'mode-btn active' : 'mode-btn'} onClick={() => setTrial(true)}>
+              Try without a wallet
+            </button>
+          </div>
+          {trial ? (
+            <TrialView />
+          ) : (
+          <>
           <div className="tabs" role="tablist">
             {(
               [
@@ -221,6 +244,8 @@ export function App() {
           {props && tab === 'supplier' && <SupplierView {...props} />}
           {props && tab === 'distributor' && <DistributorView {...props} />}
           {props && tab === 'lender' && <LenderView {...props} />}
+          </>
+          )}
         </main>
 
         <section className="proof" id="proof">
